@@ -1,0 +1,32 @@
+const express = require('express');
+const http = require('http');
+const path = require('path');
+const { Server } = require('socket.io');
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: '*' } });
+const PORT = process.env.PORT || 3000;
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount }));
+const MAX_LEN = 500;
+const RATE = { max: 8, windowMs: 5000 };
+const BAD = ['fuck','shit','bitch','asshole','bastard','motherfucker','choda','magi','khanki','shala','harami'];
+function clean(text){let t=String(text||'').slice(0,MAX_LEN).trim();for(const w of BAD)t=t.replace(new RegExp(w,'gi'),'***');return t;}
+function nick(){return 'Stranger-'+Math.floor(1000+Math.random()*9000);}
+const users=new Map();let waitingQueue=[];
+function onlineCount(){io.emit('online',io.engine.clientsCount);}
+function removeFromQueue(id){waitingQueue=waitingQueue.filter(x=>x!==id);}
+function tryMatch(socket){const me=users.get(socket.id);if(!me||me.partner)return;const idx=waitingQueue.findIndex(id=>{if(id===socket.id)return false;const o=users.get(id);return o&&!o.partner&&!me.blocked.has(id)&&!o.blocked.has(socket.id);});if(idx===-1){if(!waitingQueue.includes(socket.id))waitingQueue.push(socket.id);socket.emit('waiting');return;}const pid=waitingQueue.splice(idx,1)[0];removeFromQueue(socket.id);const p=users.get(pid);me.partner=pid;p.partner=socket.id;socket.emit('matched',{partnerNick:p.nick});io.to(pid).emit('matched',{partnerNick:me.nick});}
+function endPair(socket,reason){const me=users.get(socket.id);if(!me)return;removeFromQueue(socket.id);if(me.partner){const p=users.get(me.partner);if(p){p.partner=null;io.to(me.partner).emit('partner-left',{reason:reason||'left'});}me.partner=null;}}
+io.on('connection',(socket)=>{const me={nick:nick(),partner:null,blocked:new Set(),times:[]};users.set(socket.id,me);socket.emit('welcome',{nick:me.nick});onlineCount();io.emit('system',{text:me.nick+' joined'});
+function rateOk(){const now=Date.now();me.times=me.times.filter(t=>now-t<RATE.windowMs);if(me.times.length>=RATE.max)return false;me.times.push(now);return true;}
+socket.on('public-msg',(d)=>{const text=clean(d&&d.text);if(!text||!rateOk())return socket.emit('rate-limited');io.emit('public-msg',{nick:me.nick,text,time:Date.now()});});
+socket.on('public-typing',()=>socket.broadcast.emit('public-typing',{nick:me.nick}));
+socket.on('find-stranger',()=>{endPair(socket,'next');tryMatch(socket);});
+socket.on('next',()=>{endPair(socket,'next');tryMatch(socket);});
+socket.on('stop',()=>endPair(socket,'left'));
+socket.on('private-msg',(d)=>{const text=clean(d&&d.text);if(!text||!me.partner)return;if(!rateOk())return socket.emit('rate-limited');io.to(me.partner).emit('private-msg',{nick:me.nick,text,time:Date.now()});socket.emit('private-msg',{nick:me.nick,text,time:Date.now(),self:true});});
+socket.on('private-typing',()=>{if(me.partner)io.to(me.partner).emit('private-typing');});
+socket.on('report-block',()=>{if(me.partner)me.blocked.add(me.partner);endPair(socket,'blocked');tryMatch(socket);});
+socket.on('disconnect',()=>{endPair(socket,'left');users.delete(socket.id);onlineCount();});});
+server.listen(PORT,()=>console.log('Anonymous chat running on '+PORT));
