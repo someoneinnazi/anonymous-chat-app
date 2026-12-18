@@ -12,7 +12,7 @@ app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsC
 const MAX_LEN = 500;
 const RATE = { max: 8, windowMs: 5000 };
 function clean(text){return String(text||'').slice(0,MAX_LEN).trim();}
-function nick(){return 'Stranger-'+Math.floor(1000+Math.random()*9000);}
+function nick(){return 'Alien-'+Math.floor(1000+Math.random()*9000);}
 const users=new Map();let waitingQueue=[];
 function onlineCount(){io.emit('online',io.engine.clientsCount);}
 function removeFromQueue(id){waitingQueue=waitingQueue.filter(x=>x!==id);}
