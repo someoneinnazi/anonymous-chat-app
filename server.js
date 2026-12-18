@@ -10,8 +10,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount }));
 const MAX_LEN = 500;
 const RATE = { max: 8, windowMs: 5000 };
-const BAD = ['fuck','shit','bitch','asshole','bastard','motherfucker','choda','magi','khanki','shala','harami'];
-function clean(text){let t=String(text||'').slice(0,MAX_LEN).trim();for(const w of BAD)t=t.replace(new RegExp(w,'gi'),'***');return t;}
+function clean(text){return String(text||'').slice(0,MAX_LEN).trim();}
 function nick(){return 'Stranger-'+Math.floor(1000+Math.random()*9000);}
 const users=new Map();let waitingQueue=[];
 function onlineCount(){io.emit('online',io.engine.clientsCount);}
@@ -29,4 +28,4 @@ socket.on('private-msg',(d)=>{const text=clean(d&&d.text);if(!text||!me.partner)
 socket.on('private-typing',()=>{if(me.partner)io.to(me.partner).emit('private-typing');});
 socket.on('report-block',()=>{if(me.partner)me.blocked.add(me.partner);endPair(socket,'blocked');tryMatch(socket);});
 socket.on('disconnect',()=>{endPair(socket,'left');users.delete(socket.id);onlineCount();});});
-server.listen(PORT,()=>console.log('Anonymous chat running on '+PORT));
+server.listen(PORT,()=>console.log('Koi Tmi anonymous chat running on '+PORT));
