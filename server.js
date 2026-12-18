@@ -20,13 +20,13 @@ function tryMatch(socket){const me=users.get(socket.id);if(!me||me.partner)retur
 function endPair(socket,reason){const me=users.get(socket.id);if(!me)return;removeFromQueue(socket.id);if(me.partner){const p=users.get(me.partner);if(p){p.partner=null;io.to(me.partner).emit('partner-left',{reason:reason||'left'});}me.partner=null;}}
 io.on('connection',(socket)=>{const me={nick:nick(),partner:null,blocked:new Set(),times:[]};users.set(socket.id,me);socket.emit('welcome',{nick:me.nick});onlineCount();socket.broadcast.emit('system',{text:me.nick+' joined'});
 function rateOk(){const now=Date.now();me.times=me.times.filter(t=>now-t<RATE.windowMs);if(me.times.length>=RATE.max)return false;me.times.push(now);return true;}
-socket.on('public-msg',(d)=>{const text=clean(d&&d.text);if(!text||!rateOk())return socket.emit('rate-limited');io.emit('public-msg',{nick:me.nick,text,time:Date.now(),id:d&&d.id});});
+socket.on('public-msg',(d)=>{const text=clean(d&&d.text);if(!text||!rateOk())return socket.emit('rate-limited');io.emit('public-msg',{nick:me.nick,text,time:Date.now(),id:d&&d.id,replyTo:d&&d.replyTo?{nick:String(d.replyTo.nick||'Alien').slice(0,30),text:clean(d.replyTo.text)}:null});});
 socket.on('public-typing',()=>socket.broadcast.emit('public-typing',{nick:me.nick}));
 socket.on('find-stranger',()=>{endPair(socket,'next');tryMatch(socket);});
 socket.on('next',()=>{endPair(socket,'next');tryMatch(socket);});
 socket.on('stop',()=>endPair(socket,'left'));
-socket.on('private-msg',(d)=>{const text=clean(d&&d.text);if(!text||!me.partner)return;if(!rateOk())return socket.emit('rate-limited');io.to(me.partner).emit('private-msg',{nick:me.nick,text,time:Date.now(),id:d&&d.id});socket.emit('private-msg',{nick:me.nick,text,time:Date.now(),self:true,id:d&&d.id});});
-socket.on('private-typing',()=>{if(me.partner)io.to(me.partner).emit('private-typing');});socket.on('seen',(d)=>{if(me.partner)io.to(me.partner).emit('seen',{id:d&&d.id});});
+socket.on('private-msg',(d)=>{const text=clean(d&&d.text);if(!text||!me.partner)return;if(!rateOk())return socket.emit('rate-limited');io.to(me.partner).emit('private-msg',{nick:me.nick,text,time:Date.now(),id:d&&d.id,replyTo:d&&d.replyTo?{nick:String(d.replyTo.nick||'Alien').slice(0,30),text:clean(d.replyTo.text)}:null});socket.emit('private-msg',{nick:me.nick,text,time:Date.now(),self:true,id:d&&d.id,replyTo:d&&d.replyTo?{nick:String(d.replyTo.nick||'Alien').slice(0,30),text:clean(d.replyTo.text)}:null});});
+socket.on('private-typing',()=>{if(me.partner)io.to(me.partner).emit('private-typing',{nick:me.nick});});socket.on('seen',(d)=>{if(me.partner)io.to(me.partner).emit('seen',{id:d&&d.id});});
 socket.on('report-block',()=>{if(me.partner)me.blocked.add(me.partner);endPair(socket,'blocked');tryMatch(socket);});
 socket.on('disconnect',()=>{endPair(socket,'left');users.delete(socket.id);onlineCount();});});
 server.listen(PORT,()=>console.log('Koi Tmi anonymous chat running on '+PORT));
