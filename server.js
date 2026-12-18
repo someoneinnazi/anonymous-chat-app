@@ -23,7 +23,7 @@ function rateOk(){const now=Date.now();me.times=me.times.filter(t=>now-t<RATE.wi
 socket.on('public-msg',(d)=>{const text=clean(d&&d.text)||(audioOf(d)?'🎙 Voice message':'');if(!text||!rateOk())return socket.emit('rate-limited');io.emit('public-msg',{nick:me.nick,text,time:Date.now(),id:d&&d.id,replyTo:d&&d.replyTo?{nick:String(d.replyTo.nick||'Alien').slice(0,30),text:clean(d.replyTo.text)}:null,audio:audioOf(d),dur:Math.min(65,Number(d&&d.dur)||0)});});
 socket.on('public-typing',()=>socket.broadcast.emit('public-typing',{nick:me.nick}));
 socket.on('find-stranger',()=>{endPair(socket,'next');tryMatch(socket);});
-socket.on('next',()=>{endPair(socket,'next');tryMatch(socket);});
+socket.on('cancel-find',()=>{removeFromQueue(socket.id);socket.emit('search-cancelled');});socket.on('next',()=>{endPair(socket,'next');tryMatch(socket);});
 socket.on('stop',()=>endPair(socket,'left'));
 socket.on('private-msg',(d)=>{const text=clean(d&&d.text)||(audioOf(d)?'🎙 Voice message':'');if(!text||!me.partner)return;if(!rateOk())return socket.emit('rate-limited');io.to(me.partner).emit('private-msg',{nick:me.nick,text,time:Date.now(),id:d&&d.id,replyTo:d&&d.replyTo?{nick:String(d.replyTo.nick||'Alien').slice(0,30),text:clean(d.replyTo.text)}:null,audio:audioOf(d),dur:Math.min(65,Number(d&&d.dur)||0)});socket.emit('private-msg',{nick:me.nick,text,time:Date.now(),self:true,id:d&&d.id,replyTo:d&&d.replyTo?{nick:String(d.replyTo.nick||'Alien').slice(0,30),text:clean(d.replyTo.text)}:null,audio:audioOf(d),dur:Math.min(65,Number(d&&d.dur)||0)});});
 socket.on('private-typing',()=>{if(me.partner)io.to(me.partner).emit('private-typing',{nick:me.nick});});socket.on('seen',(d)=>{if(me.partner)io.to(me.partner).emit('seen',{id:d&&d.id});});
