@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Koi Tmi — Anonymous Stranger Chat</title><meta name="description" content="Koi Tmi — free anonymous stranger chat. Connect 1-to-1 with a stranger or chat in a public room, no login needed. Koi tmi anonymous chat."><meta name="keywords" content="koi tmi, koi tumi, anonymous chat, stranger chat, connect 1-to-1, anonymous stranger chat, chat with strangers, no login chat"><meta name="robots" content="index, follow"><link rel="canonical" href="https://koi-tmi.up.railway.app/"><meta property="og:title" content="Koi Tmi — Anonymous Stranger Chat"><meta property="og:description" content="Koi Tmi: connect 1-to-1 and chat anonymously with strangers, no login."><meta property="og:type" content="website"><meta property="og:url" content="https://koi-tmi.up.railway.app/"><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Koi Tmi — Anonymous Alien Chat</title><meta name="description" content="Koi Tmi — free anonymous Alien chat. Connect 1-to-1 with an Alien or chat in a public room, no login needed. Koi tmi anonymous chat."><meta name="keywords" content="koi tmi, koi tumi, anonymous chat, Alien chat, connect 1-to-1, anonymous Alien chat, chat with Aliens, no login chat"><meta name="robots" content="index, follow"><link rel="canonical" href="https://koi-tmi.up.railway.app/"><meta property="og:title" content="Koi Tmi — Anonymous Alien Chat"><meta property="og:description" content="Koi Tmi: connect 1-to-1 and chat anonymously with Aliens, no login."><meta property="og:type" content="website"><meta property="og:url" content="https://koi-tmi.up.railway.app/"><style>
 :root{--bg:#0b1020;--panel:#111827;--panel2:#151d31;--line:#24304d;--text:#f1f5f9;--muted:#94a3b8;--teal:#14b8a6;--violet:#8b5cf6}
 *{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{background:var(--bg);color:var(--text);height:100dvh;display:flex;justify-content:center}
@@ -23,11 +23,11 @@ button.act{border:0;border-radius:999px;padding:11px 18px;font-weight:800;font-s
 .hidden{display:none!important}#send{background:linear-gradient(90deg,#0d9488,#7c3aed);padding:12px 22px;box-shadow:0 4px 16px rgba(124,58,237,.3)}#send:hover{filter:brightness(1.08)}#findBtn{background:#0f766e}#findBtn:hover{background:#115e59}#nextBtn{background:#132a2e;border:1px solid #155e52;color:#5eead4}#nextBtn:hover{background:#16403a}#blockBtn{background:#2a1620;border:1px solid #5b2333;color:#fda4af}#blockBtn:hover{background:#3a1b28}button.act:active,#connectBtn:active{transform:translateY(1px)}.foot{font-size:11.5px;color:#64748b;text-align:center;padding:7px 16px;background:var(--panel)}
 @media(max-width:560px){.sub{display:none}h1{font-size:18px}.msg{max-width:86%}header{padding:13px 16px}}
 </style></head><body><div class="app">
-<header><div class="brand"><div class="logo">🎭</div><div><h1>Koi Tmi</h1><div class="sub">Anonymous stranger chat • No login needed</div></div></div><div class="online"><span class="dot"></span><span><span id="online">0</span> online</span></div></header>
-<div class="tabs"><button class="tab on" id="tabPublic">🌍 Public Room</button><button class="tab" id="tabPrivate">💬 Stranger 1-to-1</button></div>
-<div class="connectWrap"><button id="connectBtn">💬 Connect 1-to-1 — Chat with a Stranger</button></div>
+<header><div class="brand"><div class="logo">👽</div><div><h1>Koi Tmi</h1><div class="sub">Anonymous Alien chat • No login needed</div></div></div><div class="online"><span class="dot"></span><span><span id="online">0</span> online</span></div></header>
+<div class="tabs"><button class="tab on" id="tabPublic">🌍 Public Room</button><button class="tab" id="tabPrivate">💬 Alien 1-to-1</button></div>
+<div class="connectWrap"><button id="connectBtn">💬 Connect 1-to-1 — Chat with an Alien</button></div>
 <div id="status">You are <b id="myNick">...</b></div><div id="chat"></div><div id="typing"></div>
-<div class="bar" id="privateBar"><button class="act" id="findBtn">🔍 Find a Stranger</button><button class="act ghost hidden" id="nextBtn">⏭ Next</button><button class="act ghost hidden" id="blockBtn">🚫 Block</button></div>
+<div class="bar" id="privateBar"><button class="act" id="findBtn">🔍 Find an Alien</button><button class="act ghost hidden" id="nextBtn">⏭ Next</button><button class="act ghost hidden" id="blockBtn">🚫 Block</button></div>
 <div class="bar"><input id="inp" maxlength="500" autocomplete="off" placeholder="Type a message..."><button class="act" id="send">Send ➤</button></div>
 <p class="foot">Koi Tmi — free anonymous chat. Search “koi tmi” to find us.</p>
 </div>
@@ -41,20 +41,20 @@ let lastOnline=-1;socket.on('online',n=>{if(n!==lastOnline){lastOnline=n;onlineE
 socket.on('system',d=>{if(mode==='public')add(d.text,null,false,true);});
 socket.on('public-msg',d=>{if(mode==='public')add(d.text,d.nick,d.nick===myNick);});
 socket.on('private-msg',d=>add(d.text,d.self?'You':d.nick,d.self));
-socket.on('waiting',()=>add('⏳ Looking for a stranger...',null,false,true));
+socket.on('waiting',()=>add('⏳ Looking for an Alien...',null,false,true));
 socket.on('matched',d=>{matched=true;$('nextBtn').classList.remove('hidden');$('blockBtn').classList.remove('hidden');$('connectBtn').textContent='✅ Connected 1-to-1 — say hello!';add('✅ You are now connected 1-to-1 with '+d.partnerNick+'!',null,false,true);});
-socket.on('partner-left',()=>{matched=false;$('connectBtn').textContent='💬 Connect 1-to-1 — Chat with a Stranger';add('👋 The stranger has left. Press Connect 1-to-1 or Next to find someone new.',null,false,true);});
+socket.on('partner-left',()=>{matched=false;$('connectBtn').textContent='💬 Connect 1-to-1 — Chat with an Alien';add('👋 The Alien has left. Press Connect 1-to-1 or Next to find someone new.',null,false,true);});
 socket.on('rate-limited',()=>add('⚠️ Please slow down a little.',null,false,true));
 let tt,typingShown='';function showTyping(t){if(typingShown!==t){typingShown=t;typing.textContent=t;}clearTimeout(tt);tt=setTimeout(()=>{typingShown='';typing.textContent='';},1200);}
 socket.on('public-typing',d=>{if(mode==='public')showTyping(d.nick+' is typing...');});
-socket.on('private-typing',()=>showTyping('The stranger is typing...'));
-function setMode(m){if(mode===m&&chat.childElementCount)return;mode=m;$('tabPublic').classList.toggle('on',m==='public');$('tabPrivate').classList.toggle('on',m==='private');$('privateBar').style.display=m==='private'?'flex':'none';chat.textContent='';add(m==='public'?'🌍 Public Room — everyone can chat here':'💬 Press Connect 1-to-1 to start chatting with a stranger',null,false,true);}
+socket.on('private-typing',()=>showTyping('The Alien is typing...'));
+function setMode(m){if(mode===m&&chat.childElementCount)return;mode=m;$('tabPublic').classList.toggle('on',m==='public');$('tabPrivate').classList.toggle('on',m==='private');$('privateBar').style.display=m==='private'?'flex':'none';chat.textContent='';add(m==='public'?'🌍 Public Room — everyone can chat here':'💬 Press Connect 1-to-1 to start chatting with an Alien',null,false,true);}
 $('tabPublic').onclick=()=>setMode('public');$('tabPrivate').onclick=()=>setMode('private');
-$('connectBtn').onclick=()=>{mode='';setMode('private');matched=false;$('connectBtn').textContent='⏳ Connecting 1-to-1... Looking for a stranger';socket.emit('find-stranger');inp.focus();};
+$('connectBtn').onclick=()=>{mode='';setMode('private');matched=false;$('connectBtn').textContent='⏳ Connecting 1-to-1... Looking for an Alien';socket.emit('find-stranger');inp.focus();};
 $('findBtn').onclick=()=>socket.emit('find-stranger');
-$('nextBtn').onclick=()=>{matched=false;$('connectBtn').textContent='⏳ Connecting 1-to-1... Looking for a stranger';socket.emit('next');};
+$('nextBtn').onclick=()=>{matched=false;$('connectBtn').textContent='⏳ Connecting 1-to-1... Looking for an Alien';socket.emit('next');};
 $('blockBtn').onclick=()=>{matched=false;socket.emit('report-block');};
-function send(){const t=inp.value.trim();if(!t)return;inp.value='';if(mode==='public')socket.emit('public-msg',{text:t});else if(matched)socket.emit('private-msg',{text:t});else add('Press Connect 1-to-1 to find a stranger first.',null,false,true);}
+function send(){const t=inp.value.trim();if(!t)return;inp.value='';if(mode==='public')socket.emit('public-msg',{text:t});else if(matched)socket.emit('private-msg',{text:t});else add('Press Connect 1-to-1 to find an Alien first.',null,false,true);}
 $('send').onclick=send;inp.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
 let lastTyping=0;inp.addEventListener('input',()=>{const n=Date.now();if(n-lastTyping>1500){lastTyping=n;socket.emit(mode==='public'?'public-typing':'private-typing');}},{passive:true});
 mode='';setMode('public');
